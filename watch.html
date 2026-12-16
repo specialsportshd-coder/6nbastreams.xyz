@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watch Live - NBA Streams</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b0e13;color:#fff;padding-bottom:150px} /* bottom ad ke liye space */
+
+/* ===== HEADER ===== */
+.topbar{background:#12161f;border-bottom:1px solid #232a38;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.back-btn{background:#ff8c1a;color:#000;font-weight:bold;padding:8px 16px;border-radius:8px;text-decoration:none;font-size:13px}
+.match-title{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.live-dot{width:8px;height:8px;background:#ff2e2e;border-radius:50%;animation:blink 1s infinite;flex:0 0 auto}
+@keyframes blink{50%{opacity:.2}}
+
+/* ===== LAYOUT: AD | PLAYER | AD ===== */
+.layout{display:flex;align-items:flex-start;gap:14px;max-width:1400px;margin:0 auto;padding:16px 14px 20px}
+.side-ad{position:sticky;top:16px;flex:0 0 160px;width:160px;height:600px;overflow:hidden}
+.center{flex:1 1 auto;min-width:0}
+
+/* ===== PLAYER ===== */
+.player-box{background:#161b26;border:1px solid #232a38;border-radius:12px;overflow:hidden}
+.player-head{padding:10px 14px;border-bottom:1px solid #232a38;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.player-head .label{font-size:13px;color:#8b93a7}
+.head-btns{display:flex;gap:8px}
+.fs-btn,.tab-btn{background:#232a38;color:#fff;border:none;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:12px;text-decoration:none;display:inline-block}
+.fs-btn:hover,.tab-btn:hover{background:#ff8c1a;color:#000}
+.player-wrap{position:relative;width:100%;padding-top:56.25%;background:#000}
+.player-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.player-wrap:fullscreen{padding-top:0;height:100%}
+.player-wrap:-webkit-full-screen{padding-top:0;height:100%}
+.loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#8b93a7;font-size:14px;text-align:center;width:90%}
+
+/* ===== ADS ===== */
+.ad-below{display:flex;justify-content:center;margin-top:16px;overflow:hidden}
+.bottom-ad{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:999;background:#12161f;border:1px solid #232a38;border-bottom:0;border-radius:10px 10px 0 0;padding:6px;overflow:hidden}
+
+@media(max-width:1100px){.side-ad{display:none}.layout{justify-content:center}}
+@media(max-width:750px){
+  .bottom-ad{left:0;transform:none;width:100%;display:flex;justify-content:center}
+  .bottom-ad iframe{transform:scale(.45);transform-origin:bottom center;margin-bottom:-49px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== SOCIAL BAR AD ===== -->
+<script data-cfasync="false" src="https://czernik.org/14/474006a9e2e9f6b6d9767e28afe033bc"></script>
+
+<!-- ===== HEADER ===== -->
+<div class="topbar">
+  <a href="index.html" class="back-btn">← BACK</a>
+  <div class="match-title"><span class="live-dot"></span><span id="title">Loading match...</span></div>
+</div>
+
+<!-- ===== MAIN LAYOUT ===== -->
+<div class="layout">
+
+  <!-- LEFT STICKY AD -->
+  <aside class="side-ad" id="ad-left"></aside>
+
+  <!-- PLAYER -->
+  <main class="center">
+    <div class="player-box">
+      <div class="player-head">
+        <span class="label">🔴 LIVE STREAM</span>
+        <span class="head-btns">
+          <a class="tab-btn" id="openTab" href="#" target="_blank" rel="noopener">↗ NEW TAB</a>
+          <button class="fs-btn" onclick="goFull()">⛶ FULLSCREEN</button>
+        </span>
+      </div>
+      <div class="player-wrap" id="playerWrap">
+        <div class="loading">⏳ Loading stream...</div>
+      </div>
+    </div>
+
+    <!-- 728x90 AD BELOW PLAYER -->
+    <div class="ad-below" id="ad-below"></div>
+  </main>
+
+  <!-- RIGHT STICKY AD -->
+  <aside class="side-ad" id="ad-right"></aside>
+
+</div>
+
+<!-- ===== BOTTOM STICKY AD ===== -->
+<div class="bottom-ad" id="ad-bottom"></div>
+
+<!-- ===== HISTATS ===== -->
+<!-- Histats.com  START  (aync)-->
+<script type="text/javascript">var _Hasync= _Hasync|| [];
+_Hasync.push(['Histats.start', '1,4509726,4,0,0,0,00010000']);
+_Hasync.push(['Histats.fasi', '1']);
+_Hasync.push(['Histats.track_hits', '']);
+(function() {
+var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
+hs.src = ('//s10.histats.com/js15_as.js');
+(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+})();</script>
+<noscript><a href="/" target="_blank"><img  src="//sstatic1.histats.com/0.gif?4509726&101" alt="web stats" border="0"></a></noscript>
+<!-- Histats.com  END  -->
+
+<script>
+/* ===== AD LOADER =====
+   Har ad apne ALAG iframe me load hota hai - atOptions clash khatam,
+   isliye ab sab ads apni exact jagah pr render honge */
+function loadAd(id, key, w, h){
+  var box = document.getElementById(id); if(!box) return;
+  var doc = '<!DOCTYPE html><html><head><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>'
+    + '<script type="text/javascript">atOptions={"key":"'+key+'","format":"iframe","height":'+h+',"width":'+w+',"params":{}};<\/script>'
+    + '<script data-cfasync="false" src="https://czernik.org/22/'+key+'"><\/script>'
+    + '</body></html>';
+  var f = document.createElement('iframe');
+  f.width = w; f.height = h;
+  f.setAttribute('scrolling','no');
+  f.style.border = '0'; f.style.display = 'block'; f.style.margin = '0 auto';
+  f.srcdoc = doc;
+  box.appendChild(f);
+}
+loadAd('ad-left',  '14cb933e706158b2ca14c9396d16b534', 160, 600);
+loadAd('ad-right', '14cb933e706158b2ca14c9396d16b534', 160, 600);
+loadAd('ad-below', '1edbd6ee8a0a242855eec349186bb75d', 728, 90);
+loadAd('ad-bottom','1edbd6ee8a0a242855eec349186bb75d', 728, 90);
+
+/* ===== MATCH + STREAM ===== */
+var API = 'https://flyembed-panel.pages.dev/flyembed/matches';
+var matchId = new URLSearchParams(location.search).get('id');
+var wrap = document.getElementById('playerWrap');
+
+function get(m, keys){ for(var i=0;i<keys.length;i++){ if(m[keys[i]]) return m[keys[i]]; } return ''; }
+
+/* Stream URL auto-detect - field ka jo bhi naam ho, pakda jayega */
+function findStreamUrl(m){
+  var known = ['iframeUrl','iframeurl','iframe_url','embedUrl','embed_url','embed','streamUrl','stream_url','stream','playerUrl','player_url','watchUrl','watch_url','link','url'];
+  var i, v, k;
+  for(i=0;i<known.length;i++){ v = m[known[i]]; if(v && /^https?:\/\//.test(String(v))) return String(v); }
+  for(k in m){ v = String(m[k]||''); if(/^https?:\/\//.test(v) && /(embed|iframe|stream|watch|player|live)/i.test(v)) return v; }
+  for(k in m){ v = String(m[k]||''); if(/^https?:\/\//.test(v) && !/\.(png|jpe?g|gif|svg|webp)/i.test(v) && !/logo/i.test(k)) return v; }
+  return '';
+}
+
+/* CORS fallback ke saath fetch */
+async function fetchJSON(url){
+  var list = [url, 'https://api.allorigins.win/raw?url='+encodeURIComponent(url), 'https://corsproxy.io/?url='+encodeURIComponent(url)];
+  for(var i=0;i<list.length;i++){
+    try{
+      var r = await fetch(list[i]);
+      if(r.ok) return await r.json();
+    }catch(e){}
+  }
+  return null;
+}
+
+async function load(){
+  var title = document.getElementById('title');
+
+  if(!matchId){
+    title.textContent = 'Match not found';
+    wrap.innerHTML = '<div class="loading">❌ Match ID missing — index.html se aao.</div>';
+    return;
+  }
+
+  var data = await fetchJSON(API);
+  if(!data){
+    title.textContent = 'Error';
+    wrap.innerHTML = '<div class="loading">❌ API load nahi hui — refresh karo.</div>';
+    return;
+  }
+
+  var matches = data.matches || data || [];
+  var m = null;
+  for(var i=0;i<matches.length;i++){
+    if(String(get(matches[i],['id','matchId','match_id'])) === String(matchId)){ m = matches[i]; break; }
+  }
+  if(!m){
+    title.textContent = 'Match not found';
+    wrap.innerHTML = '<div class="loading">❌ Yeh match nahi mila — <a href="index.html" style="color:#ff8c1a">index</a> pr wapas jao.</div>';
+    return;
+  }
+
+  var t1 = get(m,['teamOne','team_one','homeTeam','home','team1']);
+  var t2 = get(m,['teamTwo','team_two','awayTeam','away','team2']);
+  var lg = String(get(m,['league','League']) || 'NBA').toUpperCase();
+  title.textContent = lg + ' • ' + t1 + ' vs ' + t2;
+
+  var streamUrl = findStreamUrl(m);
+  if(!streamUrl){
+    wrap.innerHTML = '<div class="loading">❌ Stream URL nahi mili.<br>API keys: ' + Object.keys(m).join(', ') + '</div>';
+    return;
+  }
+  if(streamUrl.indexOf('//') === 0) streamUrl = 'https:' + streamUrl;
+
+  document.getElementById('openTab').href = streamUrl;
+
+  /* sandbox HATA diya - isi se stream block ho raha tha */
+  wrap.innerHTML = '';
+  var f = document.createElement('iframe');
+  f.src = streamUrl;
+  f.setAttribute('allowfullscreen','');
+  f.setAttribute('allow','autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write');
+  f.setAttribute('scrolling','no');
+  f.setAttribute('frameborder','0');
+  wrap.appendChild(f);
+}
+
+function goFull(){
+  var el = document.getElementById('playerWrap');
+  if(el.requestFullscreen) el.requestFullscreen();
+  else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  else if(el.msRequestFullscreen) el.msRequestFullscreen();
+}
+
+load();
+</script>
+
+</body>
+</html>
